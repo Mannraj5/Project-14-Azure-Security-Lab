@@ -39,7 +39,9 @@ try {
         $out = (az @cmd @sub -o none 2>&1 | Out-String)
         $got = if ($LASTEXITCODE -eq 0) { 'Allowed' } elseif ($out -match 'RequestDisallowedByPolicy') { 'Denied' } else { 'Error' }
         # Our own policy must be the one that refused, not another one on the subscription.
-        $ours = ($got -ne 'Denied') -or ($out -match 'p14-guardrails')
+        # Some az commands print the policy name, others only the assignment's message.
+        $ours = ($got -ne 'Denied') -or ($out -match 'p14-guardrails|Blocked by the P14 landing zone guardrails')
+        if (-not $ours) { Write-Warning "$($c.Test): refused by another policy: $out" }
         if ($got -eq 'Error') { Write-Warning "$($c.Test): $out" }
         [pscustomobject]@{ Test = $c.Test; Expected = $c.Expect; Got = $got; Pass = ($got -eq $c.Expect -and $ours) }
     }
