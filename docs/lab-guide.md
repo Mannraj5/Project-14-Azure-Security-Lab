@@ -47,6 +47,9 @@ terraform -chdir=envs/lab init "-backend-config=backend.hcl"
 terraform -chdir=envs/lab apply -var hardened=false
 ```
 
+If you set `alert_email`, Azure sends a code to that address. Confirm it within 30 minutes or no alert
+email is ever sent. Too late: Monitor > Alerts > Action groups > open the group > Resend.
+
 Put the demo secret in the vault while its firewall is still open. It is made up, and it
 never goes through Terraform, so it isn't in the state:
 
@@ -96,6 +99,10 @@ Expected: `6 passed, 0 failed`. This also triggers the `vm-run-command` detectio
 
 It makes one harmless change per rule and undoes it. Logs can take 30 minutes to arrive, then look
 at Monitor > Alerts.
+
+A new log export can need up to 90 minutes before its first log arrives. Mine did for Key Vault: the
+requests I made in the first hour never showed up, so I had to trigger that rule again. Check that the
+table has rows first (`AZKVAuditLogs | count`).
 
 ## 9. Defender for Cloud, after
 
