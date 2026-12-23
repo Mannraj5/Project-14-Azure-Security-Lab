@@ -1,0 +1,8 @@
+// 401 is part of every normal sign-in (the client asks where to get a token), so only
+// 403 counts: a valid identity that is not allowed, or a caller outside the firewall.
+AZKVAuditLogs
+| where HttpStatusCode == 403
+| summarize TimeGenerated = max(TimeGenerated), Denied = count(), Operations = make_set(OperationName)
+    by CallerIpAddress, _ResourceId
+| where Denied >= 3
+| project TimeGenerated, CallerIpAddress, Denied, Operations, _ResourceId

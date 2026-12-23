@@ -1,0 +1,8 @@
+// One alert per command: Azure logs Start, Accept and Success for the same request.
+AzureActivity
+| where OperationNameValue in~ (
+    "Microsoft.Compute/virtualMachines/runCommand/action",
+    "Microsoft.Compute/virtualMachines/runCommands/write")
+| summarize TimeGenerated = min(TimeGenerated), Statuses = make_set(ActivityStatusValue)
+    by CorrelationId, Caller, CallerIpAddress, _ResourceId
+| project TimeGenerated, Caller, CallerIpAddress, _ResourceId, Statuses, CorrelationId

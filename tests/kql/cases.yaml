@@ -1,0 +1,77 @@
+# Made-up events, one list per rule. match = the rule must return exactly this many rows.
+# Status words differ between sources (Start/Success and Started/Succeeded), so both are used.
+guardrail-changed:
+  - name: policy assignment deleted
+    match: 1
+    rows:
+      - {OperationNameValue: MICROSOFT.AUTHORIZATION/POLICYASSIGNMENTS/DELETE, ActivityStatusValue: Success, Caller: a@example.com, CorrelationId: c1}
+  - name: exemption added
+    match: 1
+    rows:
+      - {OperationNameValue: Microsoft.Authorization/policyExemptions/write, ActivityStatusValue: Succeeded, Caller: a@example.com, CorrelationId: c1}
+  - name: delete was refused
+    match: 0
+    rows:
+      - {OperationNameValue: MICROSOFT.AUTHORIZATION/POLICYASSIGNMENTS/DELETE, ActivityStatusValue: Failure, Caller: a@example.com, CorrelationId: c1}
+  - name: unrelated change
+    match: 0
+    rows:
+      - {OperationNameValue: MICROSOFT.STORAGE/STORAGEACCOUNTS/WRITE, ActivityStatusValue: Success, Caller: a@example.com, CorrelationId: c1}
+
+privileged-role-granted:
+  - name: Owner granted
+    match: 1
+    rows:
+      - {OperationNameValue: MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE, ActivityStatusValue: Start, Caller: a@example.com, CorrelationId: c1, Properties: '{"requestbody":"{\"Properties\":{\"RoleDefinitionId\":\"/subscriptions/x/providers/Microsoft.Authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635\"}}"}'}
+      - {OperationNameValue: MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE, ActivityStatusValue: Success, Caller: a@example.com, CorrelationId: c1, Properties: '{}'}
+  - name: Owner requested but refused
+    match: 0
+    rows:
+      - {OperationNameValue: MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE, ActivityStatusValue: Start, Caller: a@example.com, CorrelationId: c1, Properties: '{"requestbody":"roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635"}'}
+      - {OperationNameValue: MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE, ActivityStatusValue: Failure, Caller: a@example.com, CorrelationId: c1, Properties: '{}'}
+  - name: Reader granted
+    match: 0
+    rows:
+      - {OperationNameValue: MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE, ActivityStatusValue: Start, Caller: a@example.com, CorrelationId: c1, Properties: '{"requestbody":"roleDefinitions/acdd72a7-3385-48ef-bd42-f606fba81ae7"}'}
+      - {OperationNameValue: MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE, ActivityStatusValue: Success, Caller: a@example.com, CorrelationId: c1, Properties: '{}'}
+
+logging-tampered:
+  - name: diagnostic setting deleted
+    match: 1
+    rows:
+      - {OperationNameValue: MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE, ActivityStatusValue: Success, Caller: a@example.com, CorrelationId: c1}
+  - name: diagnostic setting created
+    match: 0
+    rows:
+      - {OperationNameValue: MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/WRITE, ActivityStatusValue: Success, Caller: a@example.com, CorrelationId: c1}
+
+vm-run-command:
+  - name: one command logs three events but alerts once
+    match: 1
+    rows:
+      - {OperationNameValue: MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION, ActivityStatusValue: Start, Caller: a@example.com, CorrelationId: c1, _ResourceId: vm1}
+      - {OperationNameValue: MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION, ActivityStatusValue: Accept, Caller: a@example.com, CorrelationId: c1, _ResourceId: vm1}
+      - {OperationNameValue: MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION, ActivityStatusValue: Success, Caller: a@example.com, CorrelationId: c1, _ResourceId: vm1}
+  - name: VM restarted
+    match: 0
+    rows:
+      - {OperationNameValue: MICROSOFT.COMPUTE/VIRTUALMACHINES/RESTART/ACTION, ActivityStatusValue: Success, Caller: a@example.com, CorrelationId: c1, _ResourceId: vm1}
+
+vault-access-denied:
+  - name: three refusals from one address
+    match: 1
+    rows:
+      - {OperationName: SecretGet, HttpStatusCode: 403, CallerIpAddress: 192.0.2.10, _ResourceId: kv1}
+      - {OperationName: SecretList, HttpStatusCode: 403, CallerIpAddress: 192.0.2.10, _ResourceId: kv1}
+      - {OperationName: SecretGet, HttpStatusCode: 403, CallerIpAddress: 192.0.2.10, _ResourceId: kv1}
+  - name: two refusals is below the threshold
+    match: 0
+    rows:
+      - {OperationName: SecretGet, HttpStatusCode: 403, CallerIpAddress: 192.0.2.10, _ResourceId: kv1}
+      - {OperationName: SecretGet, HttpStatusCode: 403, CallerIpAddress: 192.0.2.10, _ResourceId: kv1}
+  - name: normal sign-in handshake (401) is ignored
+    match: 0
+    rows:
+      - {OperationName: Authentication, HttpStatusCode: 401, CallerIpAddress: 192.0.2.10, _ResourceId: kv1}
+      - {OperationName: Authentication, HttpStatusCode: 401, CallerIpAddress: 192.0.2.10, _ResourceId: kv1}
+      - {OperationName: Authentication, HttpStatusCode: 401, CallerIpAddress: 192.0.2.10, _ResourceId: kv1}

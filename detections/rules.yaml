@@ -1,0 +1,32 @@
+# One entry per rule. The query lives next to this file as <name>.kql.
+# severity: 0 critical, 1 error, 2 warning, 3 informational (Azure Monitor scale)
+guardrail-changed:
+  title: Azure Policy guardrail changed, removed or exempted
+  severity: 1
+  table: AzureActivity
+  attack: [T1685]
+  why: Removing the policy assignment, or adding an exemption, quietly turns the guardrails off.
+privileged-role-granted:
+  title: Owner-level role assigned
+  severity: 1
+  table: AzureActivity
+  attack: [T1098.003]
+  why: A new Owner, Contributor or access administrator is the usual way to keep access after a break-in.
+logging-tampered:
+  title: Log collection removed
+  severity: 1
+  table: AzureActivity
+  attack: [T1685.002]
+  why: Deleting a diagnostic setting or the workspace blinds every other rule here.
+vm-run-command:
+  title: Command run inside a VM from the control plane
+  severity: 2
+  table: AzureActivity
+  attack: [T1651]
+  why: Run Command gives root on a VM without network access, SSH or a password. APT29 has used it.
+vault-access-denied:
+  title: Repeated denied requests to Key Vault
+  severity: 2
+  table: AZKVAuditLogs
+  attack: [T1555.006]
+  why: Several refusals in a short time look like someone testing a stolen identity against the vault.
