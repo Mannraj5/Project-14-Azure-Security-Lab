@@ -22,6 +22,8 @@ check "read the secret"             200 "$(code -H "Authorization: Bearer $KV" "
 check "write a secret is refused"   403 "$(code -X PUT -H "Authorization: Bearer $KV" -H 'Content-Type: application/json' -d '{"value":"x"}' "https://$VAULT.vault.azure.net/secrets/should-fail?api-version=7.4")"
 check "write a report blob"         201 "$(code -X PUT -H "Authorization: Bearer $ST" -H "$V" -H 'x-ms-blob-type: BlockBlob' -d "checked $(date -u +%FT%TZ)" "$B/reports/identity-check.txt")"
 check "list containers is refused"  403 "$(code -H "Authorization: Bearer $ST" -H "$V" "$B/?comp=list")"
-check "blob without sign-in fails"  409 "$(code -H "$V" "$B/reports/identity-check.txt")"
+# No version header on purpose: newer versions always answer 401, only the old answer (409)
+# proves that public access is switched off for the whole account.
+check "public access is off"        409 "$(code "$B/reports/identity-check.txt")"
 check "internet is unreachable"     000 "$(code https://example.com)"
 echo "$pass passed, $fail failed"

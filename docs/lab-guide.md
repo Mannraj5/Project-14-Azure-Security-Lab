@@ -90,7 +90,12 @@ Expected: `6 passed, 0 failed`. This also triggers the `vm-run-command` detectio
 
 ## 8. Trigger the other detections
 
-One at a time, then wait for the alert (up to 30 minutes for the log to arrive).
+```powershell
+.\tests\lab\trigger-detections.ps1 -SubscriptionId <id>
+```
+
+It makes one harmless change per rule and undoes it. Logs can take 30 minutes to arrive, then look
+at Monitor > Alerts.
 
 ## 9. Defender for Cloud, after
 
