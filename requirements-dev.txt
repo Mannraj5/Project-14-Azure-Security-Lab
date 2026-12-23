@@ -1,0 +1,2 @@
+# Dev tools, pinned. Dependabot raises PRs for updates. Checkov brings PyYAML with it.
+checkov==3.4.11

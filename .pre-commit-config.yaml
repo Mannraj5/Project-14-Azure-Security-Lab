@@ -1,0 +1,16 @@
+# pip install pre-commit && pre-commit install
+# Runs before every commit: secret scan first, then formatting.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: terraform-fmt
+        name: terraform fmt
+        entry: terraform fmt -check -recursive
+        language: system
+        pass_filenames: false
+        files: \.(tf|tfvars|tftest\.hcl)$
