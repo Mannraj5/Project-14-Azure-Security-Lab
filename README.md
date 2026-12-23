@@ -39,6 +39,7 @@ flowchart LR
 | Guardrails tested against real Azure | 5 bad requests refused, 1 good one allowed ([test](tests/lab/test-guardrails.ps1)) |
 | Defender for Cloud secure score, before → after | to be measured |
 | KQL detections written / tested on made-up events / fired in the lab | 5 / 5 (14 test cases on a real Kusto engine, in CI) / to be measured |
+| Policy compliance of the deployed lab | 19 of 19 resources, 9 of 9 rules ([evidence](evidence/02-policy-compliance.png)) |
 | GitHub Actions signs in to Azure without a stored secret | Yes, read-only: the pipeline plans the whole lab |
 | Client secrets or keys in code, state or CI | to be confirmed after deployment |
 | Credit spent | to be measured |
