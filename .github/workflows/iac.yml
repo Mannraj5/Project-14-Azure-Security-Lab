@@ -157,5 +157,6 @@ jobs:
         # -lock=false: this identity can only read, so it can't take the state lock.
         run: |
           terraform -chdir=envs/lab init -backend-config="storage_account_name=$STATE_ACCOUNT" -backend-config="container_name=tfstate"
-          terraform -chdir=envs/lab plan -lock=false -out=tfplan
-          { echo '### terraform plan'; terraform -chdir=envs/lab show -no-color tfplan | grep -E '^Plan:|^No changes'; } >> "$GITHUB_STEP_SUMMARY"
+          # Logs of a public repo are public: show what changes, not the values.
+          terraform -chdir=envs/lab plan -lock=false -out=tfplan >/dev/null
+          { echo '### terraform plan'; terraform -chdir=envs/lab show -no-color tfplan | grep -E '^  # |^Plan:|^No changes'; } | tee -a "$GITHUB_STEP_SUMMARY"

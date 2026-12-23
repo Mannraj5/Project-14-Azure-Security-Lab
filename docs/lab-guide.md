@@ -35,6 +35,9 @@ take 15 minutes to register. Then set the GitHub secrets `AZURE_CLIENT_ID`,
 `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `ADMIN_OBJECT_ID`, `ALERT_EMAIL`,
 `TF_STATE_ACCOUNT` and the variable `AZURE_READY=true`.
 
+Do the `init` of step 3 once from the PC before the first pipeline run with Azure. It creates
+the empty state file. GitHub's identity can't, because it may only read.
+
 ## 3. Deploy the "before" picture
 
 ```powershell
