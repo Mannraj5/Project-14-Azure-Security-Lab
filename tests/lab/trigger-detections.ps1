@@ -5,12 +5,14 @@ Sets off all five detections in my own lab. Every change is harmless and undone 
   logging-tampered         adds a spare log export and deletes it; the real exports are not touched
   vm-run-command           runs a script inside the VM
   vault-access-denied      that script asks the vault for something the VM may not do, five times
-Usage: .\tests\lab\trigger-detections.ps1 -SubscriptionId <id>
+Usage: .\tests\lab\trigger-detections.ps1 -SubscriptionId <id> [-Only logging-tampered]
 #>
 param(
     [Parameter(Mandatory)][string]$SubscriptionId,
     [string]$ExpectedName = 'Azure for Students',
-    [string]$TerraformPath = 'terraform'
+    [string]$TerraformPath = 'terraform',
+    [ValidateSet('guardrail-changed', 'privileged-role-granted', 'logging-tampered', 'vm-run-command')]
+    [string]$Only
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
@@ -25,10 +27,11 @@ if (-not $o.resource_group) { throw 'No lab outputs found. Is the lab deployed?'
 $rg      = $o.resource_group.value
 $rgId    = "/subscriptions/$SubscriptionId/resourceGroups/$rg"
 $nsg     = "$rgId/providers/Microsoft.Network/networkSecurityGroups/p14-lab-workload-nsg"
-$storage = "$rgId/providers/Microsoft.Storage/storageAccounts/$($o.storage_account_name.value)/blobServices/default"
+$storage = "$rgId/providers/Microsoft.Storage/storageAccounts/$($o.storage_account_name.value)/queueServices/default" # unused service, no export of its own
 $results = @()
 
 function Invoke-Step([string]$Rule, [string[]]$Do, [string[]]$Undo) {
+    if ($Only -and $Only -ne $Rule) { return }
     $out = (az @Do @sub -o none 2>&1 | Out-String)
     $done = $LASTEXITCODE -eq 0
     if (-not $done) { Write-Warning "$Rule`: $out" }
@@ -65,14 +68,16 @@ Invoke-Step 'logging-tampered' `
     (@('rest', '--method', 'delete', '--url', $settings) + $sub)
 Remove-Item $body
 
-$out = (az vm run-command invoke -g $rg -n $o.vm_name.value @sub --command-id RunShellScript --scripts "@$PSScriptRoot/vault-denied.sh" `
-        --parameters $o.vm_identity_client_id.value $o.key_vault_name.value --query 'value[0].message' -o tsv 2>&1 | Out-String)
-$ran = $LASTEXITCODE -eq 0
-$denied = ([regex]::Matches($out, 'attempt \d: 403')).Count
-if ($denied -lt 5) { Write-Warning $out }
-$now = [DateTime]::UtcNow.ToString('HH:mm:ss')
-$results += [pscustomobject]@{ Rule = 'vm-run-command'; TimeUtc = $now; Triggered = $ran; Undone = 'nothing to undo' }
-$results += [pscustomobject]@{ Rule = 'vault-access-denied'; TimeUtc = $now; Triggered = ($denied -ge 3); Undone = 'nothing to undo' }
+if (-not $Only -or $Only -eq 'vm-run-command') {
+    $out = (az vm run-command invoke -g $rg -n $o.vm_name.value @sub --command-id RunShellScript --scripts "@$PSScriptRoot/vault-denied.sh" `
+            --parameters $o.vm_identity_client_id.value $o.key_vault_name.value --query 'value[0].message' -o tsv 2>&1 | Out-String)
+    $ran = $LASTEXITCODE -eq 0
+    $denied = ([regex]::Matches($out, 'attempt \d: 403')).Count
+    if ($denied -lt 5) { Write-Warning $out }
+    $now = [DateTime]::UtcNow.ToString('HH:mm:ss')
+    $results += [pscustomobject]@{ Rule = 'vm-run-command'; TimeUtc = $now; Triggered = $ran; Undone = 'nothing to undo' }
+    $results += [pscustomobject]@{ Rule = 'vault-access-denied'; TimeUtc = $now; Triggered = ($denied -ge 3); Undone = 'nothing to undo' }
+}
 
 $results | Format-Table -AutoSize
 'Logs can take 30 minutes to arrive. Then look at Monitor > Alerts.'
