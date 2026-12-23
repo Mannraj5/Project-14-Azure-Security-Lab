@@ -1,5 +1,7 @@
 # Project 14: Azure Security Lab
 
+[![iac](https://github.com/Mannraj5/Project-14-Azure-Security-Lab/actions/workflows/iac.yml/badge.svg)](https://github.com/Mannraj5/Project-14-Azure-Security-Lab/actions/workflows/iac.yml)
+
 A small Azure environment built as code and locked down with Azure's own controls: policies
 that refuse unsafe resources, a VM that reads secrets without holding any password, logs
 with KQL detections on top, and a GitHub pipeline that signs in to Azure without a secret.
@@ -36,7 +38,7 @@ flowchart LR
 |---|---|
 | Guardrails tested against real Azure (5 bad requests, 1 good one) | to be measured |
 | Defender for Cloud secure score, before → after | to be measured |
-| KQL detections written / tested on made-up events / fired in the lab | 5 / to be measured / to be measured |
+| KQL detections written / tested on made-up events / fired in the lab | 5 / 5 (14 test cases on a real Kusto engine, in CI) / to be measured |
 | Client secrets or keys in code, state or CI | to be confirmed after deployment |
 | Credit spent | to be measured |
 
