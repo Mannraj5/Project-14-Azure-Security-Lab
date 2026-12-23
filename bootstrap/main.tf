@@ -7,7 +7,7 @@ provider "azurerm" {
   resource_providers_to_register = [
     "Microsoft.AlertsManagement",
     "Microsoft.Compute",
-    "Microsoft.Insights",
+    "microsoft.insights", # lower case, as Azure returns it; otherwise Terraform silently skips it
     "Microsoft.KeyVault",
     "Microsoft.ManagedIdentity",
     "Microsoft.Network",
