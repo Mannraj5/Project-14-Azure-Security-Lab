@@ -1,0 +1,161 @@
+name: iac
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Default for every job: read the code, nothing else. Jobs ask for more only if needed.
+permissions:
+  contents: read
+
+concurrency:
+  group: iac-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_VERSION: "1.17.2"
+  TRIVY_VERSION: "0.77.0"
+  GITLEAKS_VERSION: "8.30.1"
+  TF_IN_AUTOMATION: "1"
+  TF_INPUT: "0"
+
+jobs:
+  static:
+    name: static checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # gitleaks scans the whole history
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install Checkov (pinned)
+        id: deps
+        run: pip install -r requirements-dev.txt
+
+      # Every check below runs even if an earlier one failed, so one push shows all findings.
+      - name: terraform fmt
+        if: ${{ !cancelled() }}
+        run: terraform fmt -check -recursive -diff
+
+      - name: terraform validate and test (mocked Azure, no credentials)
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/plugins"; export TF_PLUGIN_CACHE_DIR="$RUNNER_TEMP/plugins"
+          failed=0
+          for dir in bootstrap envs/lab modules/*; do
+            echo "::group::$dir"
+            terraform -chdir="$dir" init -backend=false >/dev/null || failed=1
+            terraform -chdir="$dir" validate || failed=1
+            if [[ "$dir" == modules/* ]]; then terraform -chdir="$dir" test || failed=1; fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
+
+      - name: Checkov
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: checkov --config-file .checkov.yaml
+
+      - name: Install Trivy (checksum verified)
+        id: trivy
+        if: ${{ !cancelled() }}
+        run: |
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          file="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -fsSLO "$base/$file"
+          curl -fsSLO "$base/trivy_${TRIVY_VERSION}_checksums.txt"
+          grep " $file\$" "trivy_${TRIVY_VERSION}_checksums.txt" | sha256sum -c -
+          tar -xzf "$file" trivy && sudo mv trivy /usr/local/bin/
+
+      - name: Trivy misconfiguration scan
+        if: ${{ !cancelled() && steps.trivy.outcome == 'success' }}
+        run: trivy config --exit-code 1 --skip-dirs tests .
+
+      - name: Install gitleaks (checksum verified)
+        id: gitleaks
+        if: ${{ !cancelled() }}
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "$base/$file"
+          curl -fsSLO "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " $file\$" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum -c -
+          tar -xzf "$file" gitleaks && sudo mv gitleaks /usr/local/bin/
+
+      - name: gitleaks (full history)
+        if: ${{ !cancelled() && steps.gitleaks.outcome == 'success' }}
+        run: gitleaks git --redact --no-banner .
+
+  detections:
+    name: KQL detections on a real Kusto engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      kusto: # Microsoft's free Kusto emulator
+        image: mcr.microsoft.com/azuredataexplorer/kustainer-linux@sha256:9d885567a05168dccf9ad07003a1b25103b9227b89bc181369d3dde8e89dc4e1
+        env:
+          ACCEPT_EULA: "Y"
+        ports: ["8080:8080"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Wait for the engine
+        run: |
+          for _ in $(seq 60); do
+            curl -fs -o /dev/null -H 'Content-Type: application/json' -d '{"db":"NetDefaultDB","csl":"print 1"}' http://localhost:8080/v1/rest/query && exit 0
+            sleep 2
+          done
+          echo "Kusto did not start"; exit 1
+      - name: Run every rule against its test events
+        run: |
+          python3 -c 'import yaml' || pip install pyyaml==6.0.3
+          python3 tests/kql/run_kql.py http://localhost:8080
+
+  plan:
+    name: terraform plan (read-only OIDC)
+    needs: static
+    # Fork PRs get no OIDC token and no secrets; AZURE_READY is set once bootstrap has run.
+    if: vars.AZURE_READY == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # lets the job request a GitHub OIDC token; no client secret exists
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_secret_admin_object_id: ${{ secrets.ADMIN_OBJECT_ID }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      STATE_ACCOUNT: ${{ secrets.TF_STATE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: terraform init and plan
+        # -lock=false: this identity can only read, so it can't take the state lock.
+        run: |
+          terraform -chdir=envs/lab init -backend-config="storage_account_name=$STATE_ACCOUNT" -backend-config="container_name=tfstate"
+          terraform -chdir=envs/lab plan -lock=false -out=tfplan
+          { echo '### terraform plan'; terraform -chdir=envs/lab show -no-color tfplan | grep -E '^Plan:|^No changes'; } >> "$GITHUB_STEP_SUMMARY"

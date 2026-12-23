@@ -1,0 +1,12 @@
+# Static scan settings, shared by CI and local runs: checkov --config-file .checkov.yaml
+directory:
+  - .
+framework:
+  - terraform
+skip-path:
+  - tests
+  - .venv
+compact: true
+quiet: true
+# Every skip is inline next to the resource (#checkov:skip=ID:reason) and listed in
+# registers/suppressions.md. Nothing is skipped globally.
