@@ -42,7 +42,7 @@ flowchart LR
 | Policy compliance of the deployed lab | 19 of 19 resources, 9 of 9 rules ([evidence](evidence/02-policy-compliance.png)) |
 | Managed identity on the hardened lab: does its job, nothing more | 6 of 6 checks ([test](tests/lab/check-identity.sh), [evidence](evidence/06-identity-check.png)) |
 | GitHub Actions signs in to Azure without a stored secret | Yes, read-only: the pipeline plans the whole lab |
-| Client secrets or keys in code, state or CI | to be confirmed after deployment |
+| Working secrets or keys in code, state or CI | None. The private state file holds keys Azure generates, and all of them are switched off ([why](docs/design-notes.md#6-no-working-secret-in-the-terraform-state)) |
 | Credit spent | to be measured |
 
 ## Detections
