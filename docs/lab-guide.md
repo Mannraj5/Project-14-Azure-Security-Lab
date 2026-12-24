@@ -74,9 +74,13 @@ up to a day. Record the score and the open recommendations.
 
 ## 6. Harden
 
+Take the Defender 'before' score first, it can't be measured afterwards. Defender only starts after you open
+Microsoft Defender for Cloud in the Azure portal once. My first score came about 35 minutes later.
+
 ```powershell
 az vm deallocate -g p14-lab-rg -n p14-lab-vm --subscription <id>   # needed for encryption at host
 terraform -chdir=envs/lab apply
+az vm start -g p14-lab-rg -n p14-lab-vm --subscription <id>        # does nothing if it is already running
 ```
 
 ## 7. Prove the managed identity works
