@@ -77,3 +77,15 @@ module "workload" {
   hardened                   = var.hardened
   admin_ip_rules             = var.admin_ip_rules
 }
+
+# Free. Defender for Cloud mails this address (and the subscription owner) about serious findings.
+resource "azurerm_security_center_contact" "lab" {
+  #checkov:skip=CKV_AZURE_131:S-13 the address comes from a private variable the scanner sees as empty
+  #checkov:skip=CKV_AZURE_20:S-14 no phone number on purpose, email is enough for a lab
+  count = var.hardened && var.alert_email != "" ? 1 : 0
+
+  name                = "default"
+  email               = var.alert_email
+  alert_notifications = true
+  alerts_to_admins    = true
+}

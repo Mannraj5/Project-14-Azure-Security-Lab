@@ -17,3 +17,5 @@ Every skip is written next to the resource it applies to and explained here.
 | S-10 | Blob logging looks missing | CKV2_AZURE_21, AZU-0057 | It is on, through a diagnostic setting the checks don't look at. A Terraform test covers it | False positive |
 | S-11 | Network card has no security group | AZU-0068 | The group is attached to the subnet, which covers every card in it | False positive |
 | S-12 | VM extensions are allowed | CKV_AZURE_50 | Run Command and platform patching need them, and there is no other way into the VM | Trade-off |
+| S-13 | Security contact email looks missing | CKV_AZURE_131 | It comes from `alert_email`, a private variable the scanner sees as empty | False positive |
+| S-14 | Security contact has no phone number | CKV_AZURE_20 | Email is enough for a lab, and a personal number doesn't belong in the state file | Trade-off |

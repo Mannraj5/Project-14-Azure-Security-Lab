@@ -36,7 +36,7 @@ flowchart LR
 
 | What | Result |
 |---|---|
-| Guardrails tested against real Azure | 5 bad requests refused, 1 good one allowed ([test](tests/lab/test-guardrails.ps1)) |
+| Guardrails tested against real Azure | 5 bad requests refused, 1 good one allowed ([test](tests/lab/test-guardrails.ps1), [evidence](evidence/04-guardrail-tests.png)) |
 | Defender for Cloud secure score, before → after | to be measured |
 | KQL detections written / tested on made-up events / fired in the lab | 5 / 5 (14 test cases on a real Kusto engine, in CI) / 5 ([evidence](evidence/03-alerts-fired.png)) |
 | Policy compliance of the deployed lab | 19 of 19 resources, 9 of 9 rules ([evidence](evidence/02-policy-compliance.png)) |
