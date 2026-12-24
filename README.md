@@ -40,6 +40,7 @@ flowchart LR
 | Defender for Cloud secure score, before → after | 32% ([evidence](evidence/05-defender-before.png)) → to be measured |
 | KQL detections written / tested on made-up events / fired in the lab | 5 / 5 (14 test cases on a real Kusto engine, in CI) / 5 ([evidence](evidence/03-alerts-fired.png)) |
 | Policy compliance of the deployed lab | 19 of 19 resources, 9 of 9 rules ([evidence](evidence/02-policy-compliance.png)) |
+| Managed identity on the hardened lab: does its job, nothing more | 6 of 6 checks ([test](tests/lab/check-identity.sh), [evidence](evidence/06-identity-check.png)) |
 | GitHub Actions signs in to Azure without a stored secret | Yes, read-only: the pipeline plans the whole lab |
 | Client secrets or keys in code, state or CI | to be confirmed after deployment |
 | Credit spent | to be measured |

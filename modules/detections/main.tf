@@ -7,7 +7,10 @@ resource "azurerm_log_analytics_workspace" "this" {
   sku                 = "PerGB2018"
   retention_in_days   = 30
   daily_quota_gb      = var.daily_quota_gb
-  tags                = var.tags
+
+  # Terraform stores the workspace keys in its state. Off = those keys are useless.
+  local_authentication_enabled = false
+  tags                         = var.tags
 }
 
 resource "azurerm_monitor_diagnostic_setting" "activity_log" {

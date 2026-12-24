@@ -38,10 +38,14 @@ Azure role, is written to the activity log and has its own detection.
 starting score in Defender for Cloud. The default is `true`, and the scanners check that.
 The guardrails apply either way, so even the "before" version can't have public blobs.
 
-## 6. No secret passes through Terraform
+## 6. No working secret in the Terraform state
 
 Terraform stores everything it creates in its state. The demo secret is written with the
 Azure CLI instead, so it exists only in the vault.
+
+Azure still creates keys for the storage accounts and the log workspace, and Terraform saves them in
+its state. I found them there when I searched the state after deploying. Key sign-in is switched off on
+all three, so a leaked state file gives nobody access.
 
 ## What I would change in production
 

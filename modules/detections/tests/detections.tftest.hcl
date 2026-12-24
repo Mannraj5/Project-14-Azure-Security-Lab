@@ -51,3 +51,10 @@ run "refuses_large_quota" {
   }
   expect_failures = [var.daily_quota_gb]
 }
+
+run "workspace_keys_are_off" {
+  assert {
+    condition     = azurerm_log_analytics_workspace.this.local_authentication_enabled == false
+    error_message = "The workspace keys sit in the Terraform state, so they must not work."
+  }
+}
