@@ -10,8 +10,9 @@ It is the Azure half of the same story as my AWS Terraform lab
 ([Project 10](https://github.com/Mannraj5/Project-10-Terraform-IaC-Security)): same pipeline,
 same checks, different cloud.
 
-> **Status: in progress.** The code and offline tests are done. Lab results are added here
-> only once they have been measured in Azure.
+> **Status: finished.** Every result below was measured in Azure. The lab was deleted on
+> 25 December 2026 and can be rebuilt from this repo. Slides:
+> [`azure-security-lab.pptx`](docs/presentation/azure-security-lab.pptx).
 
 ## What it builds
 
@@ -43,7 +44,8 @@ flowchart LR
 | Managed identity on the hardened lab: does its job, nothing more | 6 of 6 checks ([test](tests/lab/check-identity.sh), [evidence](evidence/06-identity-check.png)) |
 | GitHub Actions signs in to Azure without a stored secret | Yes, read-only: the pipeline plans the whole lab |
 | Working secrets or keys in code, state or CI | None. The private state file holds keys Azure generates, and all of them are switched off ([why](docs/design-notes.md#6-no-working-secret-in-the-terraform-state)) |
-| Credit spent | to be measured |
+| Teardown | 33 of 33 items deleted ([evidence](evidence/08-teardown.txt)) |
+| Credit spent | A$0.41 up to 24 December; the last day is still being billed |
 
 ## Detections
 

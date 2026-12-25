@@ -1,0 +1,45 @@
+Lab teardown, 25 December 2026
+
+terraform -chdir=envs/lab: 0 added, 0 changed, 33 destroyed
+
+azurerm_resource_group.lab
+azurerm_security_center_contact.lab[0]
+module.detections.azurerm_log_analytics_workspace.this
+module.detections.azurerm_monitor_action_group.email[0]
+module.detections.azurerm_monitor_diagnostic_setting.activity_log
+module.detections.azurerm_monitor_scheduled_query_rules_alert_v2.rule["guardrail-changed"]
+module.detections.azurerm_monitor_scheduled_query_rules_alert_v2.rule["logging-tampered"]
+module.detections.azurerm_monitor_scheduled_query_rules_alert_v2.rule["privileged-role-granted"]
+module.detections.azurerm_monitor_scheduled_query_rules_alert_v2.rule["vault-access-denied"]
+module.detections.azurerm_monitor_scheduled_query_rules_alert_v2.rule["vm-run-command"]
+module.guardrails.azurerm_policy_definition.deny_public_ip
+module.guardrails.azurerm_policy_set_definition.guardrails
+module.guardrails.azurerm_subscription_policy_assignment.guardrails
+module.network.azurerm_network_security_group.workload
+module.network.azurerm_network_security_rule.workload["allow-keyvault-out"]
+module.network.azurerm_network_security_rule.workload["allow-storage-out"]
+module.network.azurerm_network_security_rule.workload["deny-all-inbound"]
+module.network.azurerm_network_security_rule.workload["deny-internet-out"]
+module.network.azurerm_subnet.workload
+module.network.azurerm_subnet_network_security_group_association.workload
+module.network.azurerm_virtual_network.this
+module.workload.azurerm_key_vault.this
+module.workload.azurerm_linux_virtual_machine.this
+module.workload.azurerm_monitor_diagnostic_setting.blobs
+module.workload.azurerm_monitor_diagnostic_setting.vault
+module.workload.azurerm_network_interface.vm
+module.workload.azurerm_role_assignment.secret_admin
+module.workload.azurerm_role_assignment.vm_reads_secrets
+module.workload.azurerm_role_assignment.vm_writes_reports
+module.workload.azurerm_storage_account.data
+module.workload.azurerm_storage_container.reports
+module.workload.azurerm_user_assigned_identity.vm
+random_string.suffix
+
+Checked in Azure afterwards:
+
+Resource groups left        p14-bootstrap-rg (Terraform state, budget), NetworkWatcherRG (made by Azure)
+Lab policy assignment       gone
+Activity log export         gone
+Defender security contact   gone
+Key Vault                   soft-deleted because of purge protection, removed by Azure on 1 January 2027
