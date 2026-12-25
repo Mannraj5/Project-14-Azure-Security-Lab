@@ -113,6 +113,9 @@ table has rows first (`AZKVAuditLogs | count`).
 Same page, same score as step 5. Azure has two different secure scores (the classic one in
 the Azure portal and a risk-based one in the Defender portal); mixing them proves nothing.
 
+Give it time. Mine changed about 14 hours after hardening, and single findings turned healthy before the
+total did. Wait for the total before taking the screenshot.
+
 ## 10. Teardown
 
 ```powershell

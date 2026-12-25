@@ -37,7 +37,7 @@ flowchart LR
 | What | Result |
 |---|---|
 | Guardrails tested against real Azure | 5 bad requests refused, 1 good one allowed ([test](tests/lab/test-guardrails.ps1), [evidence](evidence/04-guardrail-tests.png)) |
-| Defender for Cloud secure score, before → after | 32% ([evidence](evidence/05-defender-before.png)) → to be measured |
+| Defender for Cloud secure score, before → after | 32% ([evidence](evidence/05-defender-before.png)) → 62% ([evidence](evidence/07-defender-after.png)); 9 of 23 findings fixed ([what is left and why](docs/design-notes.md#7-why-the-secure-score-stops-at-62)) |
 | KQL detections written / tested on made-up events / fired in the lab | 5 / 5 (14 test cases on a real Kusto engine, in CI) / 5 ([evidence](evidence/03-alerts-fired.png)) |
 | Policy compliance of the deployed lab | 19 of 19 resources, 9 of 9 rules ([evidence](evidence/02-policy-compliance.png)) |
 | Managed identity on the hardened lab: does its job, nothing more | 6 of 6 checks ([test](tests/lab/check-identity.sh), [evidence](evidence/06-identity-check.png)) |

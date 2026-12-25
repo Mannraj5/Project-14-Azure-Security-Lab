@@ -47,6 +47,25 @@ Azure still creates keys for the storage accounts and the log workspace, and Ter
 its state. I found them there when I searched the state after deploying. Key sign-in is switched off on
 all three, so a leaked state file gives nobody access.
 
+## 7. Why the secure score stops at 62%
+
+Hardening took the score from 7.4 to 14.2 out of 23. Nine findings were fixed and 14 are still open:
+
+| Open findings | Why |
+|---|---|
+| 5 paid Defender plans | They cost money. The lab stays on the free tier |
+| 3 private links | Billed by the hour. Service endpoints and firewalls are used instead (section 3) |
+| 3 VM checks that need an agent inside the VM | See below |
+| 1 network rule on the Terraform state account | GitHub's hosted runners have no fixed address to allow |
+| 1 VM backup | The VM holds no data and Terraform can rebuild it |
+| 1 second subscription owner | It is a personal student subscription |
+
+Two areas still score 0 even though they improved, because one open check holds back the points for
+that resource. Encryption at rest is the clearest case. Encryption at host is on and Defender marks that
+check as healthy, but a second check reads the same setting from inside the VM. That needs the Guest
+Configuration extension, a second identity on the VM and a connection to one more Azure service. I left it
+out to keep the VM closed, not because the disks are unencrypted.
+
 ## What I would change in production
 
 - Guardrails at management group level, so nobody with Owner on one subscription can
