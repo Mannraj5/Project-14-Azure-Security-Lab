@@ -2,6 +2,10 @@
 
 [![iac](https://github.com/Mannraj5/Project-14-Azure-Security-Lab/actions/workflows/iac.yml/badge.svg)](https://github.com/Mannraj5/Project-14-Azure-Security-Lab/actions/workflows/iac.yml)
 
+**Video walkthrough (8 min):** [youtu.be/5qnUsNyJYIQ](https://youtu.be/5qnUsNyJYIQ)
+
+[![Video walkthrough: Azure Security Lab](https://img.youtube.com/vi/5qnUsNyJYIQ/hqdefault.jpg)](https://youtu.be/5qnUsNyJYIQ)
+
 A small Azure environment built as code and locked down with Azure's own controls: policies
 that refuse unsafe resources, a VM that reads secrets without holding any password, logs
 with KQL detections on top, and a GitHub pipeline that signs in to Azure without a secret.
