@@ -45,7 +45,7 @@ flowchart LR
 | GitHub Actions signs in to Azure without a stored secret | Yes, read-only: the pipeline plans the whole lab |
 | Working secrets or keys in code, state or CI | None. The private state file holds keys Azure generates, and all of them are switched off ([why](docs/design-notes.md#6-no-working-secret-in-the-terraform-state)) |
 | Teardown | 33 of 33 items deleted ([evidence](evidence/08-teardown.txt)) |
-| Credit spent | A$0.41 up to 24 December; the last day is still being billed |
+| Credit spent | A$0.50 in total, final bill checked on 29 December |
 
 ## Detections
 
